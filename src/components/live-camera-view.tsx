@@ -1,11 +1,9 @@
 'use client';
 
 import { getHumanCount } from '@/app/live-reporting/actions';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Camera, Loader2, Scan, Users, VideoOff } from 'lucide-react';
+import { Camera, Loader2, Users, VideoOff } from 'lucide-react';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
 type CameraState = {
@@ -13,19 +11,62 @@ type CameraState = {
   error: string | null;
 };
 
+type HumanBox = {
+  box: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+};
+
+const ANALYSIS_INTERVAL_MS = 3000; // Run analysis every 3 seconds
+
 export function LiveCameraView() {
   const [cameraState, setCameraState] = useState<CameraState>({
     hasPermission: null,
     error: null,
   });
   const [isProcessing, setIsProcessing] = useState(false);
-  const [humanCount, setHumanCount] = useState<number | null>(null);
+  const [detectedHumans, setDetectedHumans] = useState<HumanBox[]>([]);
   const [isPending, startTransition] = useTransition();
 
   const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const captureCanvasRef = useRef<HTMLCanvasElement>(null);
+  const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
+
+  const handleAnalyzeFrame = () => {
+    if (!videoRef.current || !captureCanvasRef.current || isProcessing || isPending) return;
+
+    setIsProcessing(true);
+
+    const video = videoRef.current;
+    const canvas = captureCanvasRef.current;
+    const context = canvas.getContext('2d');
+
+    if (context) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imageDataUri = canvas.toDataURL('image/jpeg', 0.5); // Use lower quality for faster processing
+
+      startTransition(async () => {
+        const result = await getHumanCount(imageDataUri);
+        if (result.success && result.humans) {
+          setDetectedHumans(result.humans);
+        } else {
+          // Silently fail or show a subtle indicator, toasting every few seconds is annoying
+          console.error(result.error || 'Could not analyze frame');
+        }
+        setIsProcessing(false);
+      });
+    } else {
+      setIsProcessing(false);
+    }
+  };
 
   useEffect(() => {
     async function setupCamera() {
@@ -34,10 +75,15 @@ export function LiveCameraView() {
         return;
       }
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
+          videoRef.current.onloadedmetadata = () => {
+            // Start analysis only after video is playing
+            if (analysisIntervalRef.current) clearInterval(analysisIntervalRef.current);
+            analysisIntervalRef.current = setInterval(handleAnalyzeFrame, ANALYSIS_INTERVAL_MS);
+          };
         }
         setCameraState({ hasPermission: true, error: null });
       } catch (err) {
@@ -51,55 +97,52 @@ export function LiveCameraView() {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
       }
+      if (analysisIntervalRef.current) {
+        clearInterval(analysisIntervalRef.current);
+      }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleAnalyzeFrame = () => {
-    if (!videoRef.current || !canvasRef.current) return;
-
-    setIsProcessing(true);
-    setHumanCount(null);
-
+  useEffect(() => {
+    // Draw bounding boxes when detectedHumans state changes
+    const overlayCanvas = overlayCanvasRef.current;
     const video = videoRef.current;
-    const canvas = canvasRef.current;
-    const context = canvas.getContext('2d');
+    if (overlayCanvas && video && cameraState.hasPermission) {
+      const ctx = overlayCanvas.getContext('2d');
+      if (ctx) {
+        // Match canvas size to video element size
+        overlayCanvas.width = video.clientWidth;
+        overlayCanvas.height = video.clientHeight;
 
-    if (context) {
-      // Set canvas dimensions to match video
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
+        ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        ctx.strokeStyle = '#00FF00'; // Green boxes
+        ctx.lineWidth = 4;
+        ctx.font = '16px sans-serif';
+        ctx.fillStyle = '#00FF00';
 
-      // Draw the current video frame to the canvas
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      // Get the image data from the canvas
-      const imageDataUri = canvas.toDataURL('image/jpeg');
-
-      startTransition(async () => {
-        const result = await getHumanCount(imageDataUri);
-        if (result.success) {
-          setHumanCount(result.count);
-        } else {
-          toast({
-            variant: 'destructive',
-            title: 'Analysis Failed',
-            description: result.error || 'Could not analyze the video frame.',
-          });
-        }
-        setIsProcessing(false);
-      });
+        detectedHumans.forEach(human => {
+          const { x, y, width, height } = human.box;
+          const rectX = x * overlayCanvas.width;
+          const rectY = y * overlayCanvas.height;
+          const rectWidth = width * overlayCanvas.width;
+          const rectHeight = height * overlayCanvas.height;
+          
+          ctx.strokeRect(rectX, rectY, rectWidth, rectHeight);
+        });
+      }
     }
-  };
-
+  }, [detectedHumans, cameraState.hasPermission]);
 
   const isLoading = cameraState.hasPermission === null;
   const showCamera = cameraState.hasPermission === true;
+  const humanCount = detectedHumans.length;
 
   return (
     <Card className="w-full max-w-2xl">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Camera /> Live Camera Feed</CardTitle>
-        <CardDescription>Analyze the live video feed to count the number of people visible.</CardDescription>
+        <CardDescription>Automatically detecting and counting people in the live video feed.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="aspect-video w-full overflow-hidden rounded-lg border bg-secondary flex items-center justify-center relative">
@@ -111,28 +154,14 @@ export function LiveCameraView() {
              </div>
           )}
           <video ref={videoRef} autoPlay playsInline muted className={showCamera ? 'h-full w-full object-cover' : 'hidden'} />
-           {humanCount !== null && (
-            <div className="absolute bottom-2 right-2 bg-black/50 text-white p-2 rounded-md flex items-center gap-2">
-              <Users className="size-5" />
-              <span className="font-bold text-lg">{humanCount}</span>
-            </div>
-          )}
+          <canvas ref={overlayCanvasRef} className="absolute top-0 left-0 w-full h-full pointer-events-none" />
+
+          <div className="absolute bottom-2 right-2 bg-black/50 text-white p-2 rounded-md flex items-center gap-2">
+            {isProcessing || isPending ? <Loader2 className="size-5 animate-spin" /> : <Users className="size-5" />}
+            <span className="font-bold text-lg">{humanCount}</span>
+          </div>
         </div>
-        <canvas ref={canvasRef} className="hidden"></canvas>
-        
-        <Button onClick={handleAnalyzeFrame} disabled={!showCamera || isPending || isProcessing} className="w-full">
-          {isPending || isProcessing ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Analyzing...
-            </>
-          ) : (
-            <>
-              <Scan/>
-              Count People in View
-            </>
-          )}
-        </Button>
+        <canvas ref={captureCanvasRef} className="hidden"></canvas>
       </CardContent>
     </Card>
   );

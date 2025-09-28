@@ -1,9 +1,9 @@
 'use server';
 
 /**
- * @fileOverview An AI flow to count humans in an image.
+ * @fileOverview An AI flow to count humans in an image and provide bounding boxes.
  *
- * - countHumansInImage - A function that takes an image and returns the number of humans.
+ * - countHumansInImage - A function that takes an image and returns the number of humans and their locations.
  * - CountHumansInput - The input type for the countHumansInImage function.
  * - CountHumansOutput - The return type for the countHumansInImage function.
  */
@@ -21,7 +21,18 @@ const CountHumansInputSchema = z.object({
 export type CountHumansInput = z.infer<typeof CountHumansInputSchema>;
 
 const CountHumansOutputSchema = z.object({
-  humanCount: z.number().describe('The number of humans detected in the image.'),
+  humans: z
+    .array(
+      z.object({
+        box: z.object({
+          x: z.number().describe('The normalized x-coordinate (0-1) of the top-left corner of the bounding box.'),
+          y: z.number().describe('The normalized y-coordinate (0-1) of the top-left corner of the bounding box.'),
+          width: z.number().describe('The normalized width (0-1) of the bounding box.'),
+          height: z.number().describe('The normalized height (0-1) of the bounding box.'),
+        }),
+      })
+    )
+    .describe('A list of detected humans with their bounding boxes.'),
 });
 export type CountHumansOutput = z.infer<typeof CountHumansOutputSchema>;
 
@@ -37,9 +48,11 @@ const prompt = ai.definePrompt({
   output: { schema: CountHumansOutputSchema },
   prompt: `You are an expert in analyzing images to detect humans.
   
-  Analyze the provided image and count how many humans are visible. People who are partially obscured should still be counted if they are reasonably identifiable as a person.
+  Analyze the provided image and identify all visible humans. People who are partially obscured should still be identified if they are reasonably identifiable as a person.
   
-  Return only the total count of humans in the 'humanCount' field.
+  For each human detected, return an object with a 'box' field containing the normalized bounding box coordinates (x, y, width, height) from 0 to 1.
+  
+  Return the results in the 'humans' array. If no humans are found, return an empty array.
   
   Image: {{media url=imageDataUri}}`,
 });
