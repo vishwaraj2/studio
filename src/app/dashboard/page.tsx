@@ -1,7 +1,7 @@
 import { AppLayout } from '@/components/app-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Send, Video } from 'lucide-react';
+import { Plane, Send, Video } from 'lucide-react';
 import Link from 'next/link';
 
 export default function DashboardPage() {
@@ -12,7 +12,7 @@ export default function DashboardPage() {
         <p className="text-muted-foreground">
           Welcome to DroneMed Assistance. Select an action below.
         </p>
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3">
           <Card className="flex flex-col">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
@@ -42,6 +42,22 @@ export default function DashboardPage() {
             <CardContent className="mt-auto flex pt-0">
               <Button asChild className="w-full">
                 <Link href="/delivery-request">Create Request</Link>
+              </Button>
+            </CardContent>
+          </Card>
+          <Card className="flex flex-col">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-3">
+                <Plane className="size-6 text-primary" />
+                Manual Flight
+              </CardTitle>
+              <CardDescription>
+                Take direct control of the drone with a manual flight interface.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="mt-auto flex pt-0">
+              <Button asChild className="w-full">
+                <Link href="/manual-flight">Fly Manually</Link>
               </Button>
             </CardContent>
           </Card>
