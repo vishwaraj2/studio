@@ -7,22 +7,45 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, LogIn } from 'lucide-react';
+import { Loader2, LogIn, Mail } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+
+type LoginStep = 'email' | 'password';
 
 export default function LoginPage() {
+  const [step, setStep] = useState<LoginStep>('email');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   const router = useRouter();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleEmailSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     startTransition(() => {
-      // In a real app, you'd have actual authentication logic here.
-      // For this demo, we'll simulate a successful login.
-      if (email && password) {
+      // In a real app, you'd trigger an email sending service here.
+      if (email) {
+        toast({
+          title: 'Check your inbox',
+          description: 'A password has been sent to your email address.',
+        });
+        setStep('password');
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Email Required',
+          description: 'Please enter your email address.',
+        });
+      }
+    });
+  };
+
+  const handleLoginSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    startTransition(() => {
+      // For this demo, we'll simulate a successful login with any password.
+      if (password) {
         toast({
           title: 'Login Successful',
           description: 'Redirecting to the dashboard...',
@@ -33,7 +56,7 @@ export default function LoginPage() {
         toast({
           variant: 'destructive',
           title: 'Login Failed',
-          description: 'Please enter both email and password.',
+          description: 'Please enter the password from your email.',
         });
       }
     });
@@ -43,39 +66,71 @@ export default function LoginPage() {
     <div className="flex items-center justify-center min-h-screen bg-background">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <CardTitle>Welcome Back</CardTitle>
-          <CardDescription>Enter your credentials to access the dashboard</CardDescription>
+          <CardTitle>Welcome</CardTitle>
+          <CardDescription>
+            {step === 'email'
+              ? 'Enter your email to receive a login password'
+              : 'Enter the password sent to your email'}
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="medic@dronemed.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                disabled={isPending}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                disabled={isPending}
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={isPending}>
-              {isPending ? <Loader2 className="animate-spin" /> : <LogIn />}
-              Login
-            </Button>
-          </form>
+          {step === 'email' ? (
+            <form onSubmit={handleEmailSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="medic@dronemed.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  disabled={isPending}
+                />
+              </div>
+              <Button type="submit" className="w-full" disabled={isPending}>
+                {isPending ? <Loader2 className="animate-spin" /> : <Mail />}
+                Send Password
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={handleLoginSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email-display">Email</Label>
+                <Input
+                  id="email-display"
+                  type="email"
+                  value={email}
+                  disabled
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoFocus
+                  disabled={isPending}
+                />
+              </div>
+               <Alert>
+                <Mail className="h-4 w-4" />
+                <AlertDescription>
+                  We've sent a password to your email.
+                </AlertDescription>
+              </Alert>
+              <Button type="submit" className="w-full" disabled={isPending}>
+                {isPending ? <Loader2 className="animate-spin" /> : <LogIn />}
+                Login
+              </Button>
+              <Button variant="link" size="sm" className="w-full" onClick={() => setStep('email')} disabled={isPending}>
+                Use a different email
+              </Button>
+            </form>
+          )}
         </CardContent>
       </Card>
     </div>
