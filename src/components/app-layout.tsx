@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, LayoutDashboard, Video } from 'lucide-react';
+import { Bot, LayoutDashboard, Send, Video } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/live-reporting', label: 'Live Report', icon: Video },
+  { href: '/delivery-request', label: 'Delivery', icon: Send },
 ];
 
 export function AppLayout({ children }: { children: ReactNode }) {
