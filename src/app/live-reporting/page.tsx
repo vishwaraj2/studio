@@ -1,11 +1,11 @@
 import { AppLayout } from '@/components/app-layout';
-import { LiveReportingClient } from '@/components/live-reporting-client';
+import { LiveCameraView } from '@/components/live-camera-view';
 
 export default function LiveReportingPage() {
   return (
     <AppLayout>
-      <div className="flex w-full justify-center">
-        <LiveReportingClient />
+      <div className="w-full flex justify-center">
+        <LiveCameraView />
       </div>
     </AppLayout>
   );
