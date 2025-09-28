@@ -48,7 +48,7 @@ const prompt = ai.definePrompt({
   output: { schema: CountHumansOutputSchema },
   prompt: `You are an expert in analyzing images to detect humans.
   
-  Analyze the provided image and identify all visible humans. People who are partially obscured should still be identified if they are reasonably identifiable as a person.
+  Analyze the provided image and identify all visible humans. People who are partially obscured or where only a body part (like an arm, leg, head, or torso) is visible should still be identified if they are reasonably identifiable as a person.
   
   For each human detected, return an object with a 'box' field containing the normalized bounding box coordinates (x, y, width, height) from 0 to 1.
   
