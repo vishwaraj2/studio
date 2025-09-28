@@ -19,7 +19,7 @@ import {
 import { Button } from '@/components/ui/button';
 
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/live-reporting', label: 'Live Report', icon: Video },
 ];
 
@@ -32,7 +32,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <SidebarHeader>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="size-10 flex-shrink-0 rounded-full" asChild>
-              <Link href="/">
+              <Link href="/dashboard">
                 <Bot className="size-5" />
               </Link>
             </Button>
