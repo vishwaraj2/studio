@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, LayoutDashboard, PackagePlus, Video } from 'lucide-react';
+import { Bot, LayoutDashboard, Video } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -20,7 +20,6 @@ import { Button } from '@/components/ui/button';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/delivery-request', label: 'New Delivery', icon: PackagePlus },
   { href: '/live-reporting', label: 'Live Report', icon: Video },
 ];
 
