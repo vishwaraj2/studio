@@ -3,13 +3,20 @@
 import { getHumanCount } from '@/app/live-reporting/actions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Camera, Loader2, Users, VideoOff } from 'lucide-react';
+import { Camera, Loader2, Users, VideoOff, MapPin, AlertCircle } from 'lucide-react';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
 type CameraState = {
   hasPermission: boolean | null;
   error: string | null;
 };
+
+type LocationState = {
+  coords: { latitude: number; longitude: number } | null;
+  error: string | null;
+  loading: boolean;
+};
+
 
 type HumanBox = {
   box: {
@@ -26,6 +33,11 @@ export function LiveCameraView() {
   const [cameraState, setCameraState] = useState<CameraState>({
     hasPermission: null,
     error: null,
+  });
+  const [location, setLocation] = useState<LocationState>({
+    coords: null,
+    error: null,
+    loading: true,
   });
   const [isProcessing, setIsProcessing] = useState(false);
   const [detectedHumans, setDetectedHumans] = useState<HumanBox[]>([]);
@@ -91,7 +103,30 @@ export function LiveCameraView() {
         setCameraState({ hasPermission: false, error: 'Camera access denied. Please enable permissions in your browser settings.' });
       }
     }
+
+    function setupLocation() {
+        if (!navigator.geolocation) {
+            setLocation({ coords: null, error: 'Geolocation is not supported by your browser.', loading: false });
+            return;
+        }
+
+        const watchId = navigator.geolocation.watchPosition(
+            (position) => {
+                const { latitude, longitude } = position.coords;
+                setLocation({ coords: { latitude, longitude }, error: null, loading: false });
+            },
+            (error) => {
+                setLocation({ coords: null, error: `Location Error: ${error.message}.`, loading: false });
+            }
+        );
+        
+        return () => navigator.geolocation.clearWatch(watchId);
+    }
+
+
     setupCamera();
+    const clearLocationWatch = setupLocation();
+
 
     return () => {
       if (streamRef.current) {
@@ -99,6 +134,9 @@ export function LiveCameraView() {
       }
       if (analysisIntervalRef.current) {
         clearInterval(analysisIntervalRef.current);
+      }
+      if(clearLocationWatch) {
+        clearLocationWatch();
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -140,9 +178,18 @@ export function LiveCameraView() {
 
   return (
     <div className="flex-1 w-full flex flex-col">
-       <div className="flex items-center gap-2 p-2 border-b">
-         <Camera /> 
-         <h2 className="text-lg font-semibold">Live Camera Feed</h2>
+       <div className="flex items-center gap-4 p-2 border-b">
+         <div className="flex items-center gap-2">
+            <Camera /> 
+            <h2 className="text-lg font-semibold">Live Feed</h2>
+         </div>
+
+         <div className="flex items-center gap-2 text-sm">
+            {location.loading && <><Loader2 className="size-5 animate-spin" /> <span>Fetching location...</span></>}
+            {location.error && <><AlertCircle className="size-5 text-destructive" /> <span className="text-destructive">{location.error}</span></>}
+            {location.coords && <><MapPin className="size-5 text-primary" /> <span>{`${location.coords.latitude.toFixed(5)}, ${location.coords.longitude.toFixed(5)}`}</span></>}
+         </div>
+
          <div className="ml-auto flex items-center gap-2 text-sm">
             {isProcessing || isPending ? <Loader2 className="size-5 animate-spin" /> : <Users className="size-5" />}
             <span>{humanCount} {humanCount === 1 ? 'person' : 'people'} detected</span>

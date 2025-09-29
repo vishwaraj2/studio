@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, LayoutDashboard, List, LogOut } from 'lucide-react';
+import { Bot, LayoutDashboard, Video, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 
 const navItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/live-view', label: 'Live View', icon: Video },
   // Add more admin nav items here
 ];
 
