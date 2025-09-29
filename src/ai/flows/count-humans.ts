@@ -46,15 +46,15 @@ const prompt = ai.definePrompt({
   name: 'countHumansPrompt',
   input: { schema: CountHumansInputSchema },
   output: { schema: CountHumansOutputSchema },
-  prompt: `You are an expert in analyzing images to detect humans.
+  prompt: `You are an expert in analyzing images to detect humans with high accuracy.
   
-  Analyze the provided image and identify all visible humans. People who are partially obscured or where only a body part (like an arm, leg, head, or torso) is visible should still be identified if they are reasonably identifiable as a person.
+Analyze the provided image and identify all visible humans. It is critical that you identify people even if they are partially obscured or if only a single body part (like an arm, leg, head, or torso) is visible. Be diligent in finding anyone who could reasonably be identified as a person.
   
-  For each human detected, return an object with a 'box' field containing the normalized bounding box coordinates (x, y, width, height) from 0 to 1.
+For each human you detect, return an object with a 'box' field containing the normalized bounding box coordinates (x, y, width, height), ranging from 0 to 1.
   
-  Return the results in the 'humans' array. If no humans are found, return an empty array.
+Return the results in the 'humans' array. If you find no humans, return an empty array.
   
-  Image: {{media url=imageDataUri}}`,
+Image: {{media url=imageDataUri}}`,
 });
 
 const countHumansFlow = ai.defineFlow(

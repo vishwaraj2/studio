@@ -26,7 +26,7 @@ type HumanBox = {
   };
 };
 
-const ANALYSIS_INTERVAL_MS = 1500; // Run analysis every 1.5 seconds
+const ANALYSIS_INTERVAL_MS = 1000; // Run analysis every 1 second
 
 export function LiveCameraView() {
   const [cameraState, setCameraState] = useState<CameraState>({
