@@ -9,7 +9,11 @@ const mockDatabase: {
   delivery_requests: any[];
   live_reports: any[];
 } = {
-  delivery_requests: [],
+  delivery_requests: [
+    { id: 'mock_id_1', payload: 'Emergency first-aid kit', lat: 34.0522, lng: -118.2437, status: 'pending', timestamp: Date.now() - 100000, isUrgent: true, urgencyReason: 'Critical for accident scene.' },
+    { id: 'mock_id_2', payload: 'Blood plasma units (O-)', lat: 34.0522, lng: -118.2437, status: 'in-progress', timestamp: Date.now() - 200000, isUrgent: true, urgencyReason: 'Urgent need for transfusion.' },
+    { id: 'mock_id_3', payload: 'Standard insulin supplies', lat: 34.0522, lng: -118.2437, status: 'delivered', timestamp: Date.now() - 300000, isUrgent: false, urgencyReason: 'Routine resupply.' },
+  ],
   live_reports: [],
 };
 
@@ -23,6 +27,26 @@ export const ref = (db: any, path: string) => {
   console.log(`Firebase Mock: ref() called for path: ${path}`);
   return { db, path }; // Return a descriptor object
 };
+
+export const get = (ref: { path: string }) => {
+  return new Promise((resolve) => {
+    console.log(`Firebase Mock: get() called for path: ${ref.path}`);
+    if (ref.path === 'delivery_requests') {
+      const snapshot = {
+        exists: () => true,
+        val: () => mockDatabase.delivery_requests
+      };
+      resolve(snapshot);
+    } else {
+      const snapshot = {
+        exists: () => false,
+        val: () => null
+      };
+      resolve(snapshot);
+    }
+  });
+};
+
 
 export const push = (ref: { path: string }, data: any) => {
   return new Promise<void>((resolve) => {

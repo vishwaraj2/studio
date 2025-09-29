@@ -7,9 +7,10 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, LogIn, Mail } from 'lucide-react';
+import { Loader2, LogIn, Mail, Shield } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import Link from 'next/link';
 
 type LoginStep = 'email' | 'password';
 
@@ -131,6 +132,12 @@ export default function LoginPage() {
               </Button>
             </form>
           )}
+          <div className="mt-4 text-center text-sm">
+            <Link href="/admin/login" className="text-muted-foreground hover:text-primary flex items-center justify-center gap-2">
+              <Shield className="size-4" />
+              Admin Login
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>

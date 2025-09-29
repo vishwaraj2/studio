@@ -1,4 +1,3 @@
-import { AppLayout } from '@/components/app-layout';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
@@ -10,9 +9,14 @@ export default function Home() {
         <p className="mt-4 text-muted-foreground">
           Autonomous drone-based medical assistance.
         </p>
-        <Button asChild className="mt-6">
-          <Link href="/login">Login to Dashboard</Link>
-        </Button>
+        <div className="mt-6 flex justify-center gap-4">
+          <Button asChild>
+            <Link href="/login">User Login</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/admin/login">Admin Login</Link>
+          </Button>
+        </div>
       </div>
     </div>
   );
