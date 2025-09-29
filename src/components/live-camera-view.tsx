@@ -1,7 +1,6 @@
 'use client';
 
 import { getHumanCount } from '@/app/live-reporting/actions';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Camera, Loader2, Users, VideoOff, MapPin, AlertCircle } from 'lucide-react';
 import { useEffect, useRef, useState, useTransition } from 'react';
@@ -177,7 +176,7 @@ export function LiveCameraView() {
   const humanCount = detectedHumans.length;
 
   return (
-    <div className="flex-1 w-full flex flex-col">
+    <div className="flex-1 w-full flex flex-col h-full">
        <div className="flex items-center gap-4 p-2 border-b">
          <div className="flex items-center gap-2">
             <Camera /> 

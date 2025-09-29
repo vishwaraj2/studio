@@ -22,7 +22,6 @@ import { Button } from '@/components/ui/button';
 const navItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/live-view', label: 'Live View', icon: Video },
-  // Add more admin nav items here
 ];
 
 export function AdminLayout({ children }: { children: ReactNode }) {
