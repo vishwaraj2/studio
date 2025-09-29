@@ -59,27 +59,34 @@ export function LiveCameraView() {
     const context = canvas.getContext('2d');
 
     if (context) {
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const imageDataUri = canvas.toDataURL('image/jpeg', 0.5); // Use lower quality for faster processing
+      // Ensure canvas has a size before drawing
+      if (video.videoWidth > 0 && video.videoHeight > 0) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageDataUri = canvas.toDataURL('image/jpeg', 0.5); // Use lower quality for faster processing
 
-      startTransition(async () => {
-        const result = await getHumanCount(imageDataUri);
-        if (result.success && result.humans) {
-          setDetectedHumans(result.humans);
-        } else {
-          // Silently fail or show a subtle indicator, toasting every few seconds is annoying
-          console.error(result.error || 'Could not analyze frame');
-        }
+        startTransition(async () => {
+          const result = await getHumanCount(imageDataUri);
+          if (result.success && result.humans) {
+            setDetectedHumans(result.humans);
+          } else {
+            // Silently fail or show a subtle indicator, toasting every few seconds is annoying
+            console.error(result.error || 'Could not analyze frame');
+          }
+          setIsProcessing(false);
+        });
+      } else {
         setIsProcessing(false);
-      });
+      }
     } else {
       setIsProcessing(false);
     }
   };
 
   useEffect(() => {
+    let locationWatchId: number | null = null;
+    
     async function setupCamera() {
       if (!navigator.mediaDevices?.getUserMedia) {
         setCameraState({ hasPermission: false, error: 'Camera access is not supported by your browser.' });
@@ -109,7 +116,7 @@ export function LiveCameraView() {
             return;
         }
 
-        const watchId = navigator.geolocation.watchPosition(
+        locationWatchId = navigator.geolocation.watchPosition(
             (position) => {
                 const { latitude, longitude } = position.coords;
                 setLocation({ coords: { latitude, longitude }, error: null, loading: false });
@@ -118,13 +125,11 @@ export function LiveCameraView() {
                 setLocation({ coords: null, error: `Location Error: ${error.message}.`, loading: false });
             }
         );
-        
-        return () => navigator.geolocation.clearWatch(watchId);
     }
 
 
     setupCamera();
-    const clearLocationWatch = setupLocation();
+    setupLocation();
 
 
     return () => {
@@ -134,8 +139,8 @@ export function LiveCameraView() {
       if (analysisIntervalRef.current) {
         clearInterval(analysisIntervalRef.current);
       }
-      if(clearLocationWatch) {
-        clearLocationWatch();
+      if(locationWatchId) {
+        navigator.geolocation.clearWatch(locationWatchId);
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
