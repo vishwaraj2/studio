@@ -139,13 +139,16 @@ export function LiveCameraView() {
   const humanCount = detectedHumans.length;
 
   return (
-    <Card className="w-full max-w-2xl">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Camera /> Live Camera Feed</CardTitle>
-        <CardDescription>Automatically detecting and counting people in the live video feed.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="aspect-video w-full overflow-hidden rounded-lg border bg-secondary flex items-center justify-center relative">
+    <div className="flex-1 w-full flex flex-col">
+       <div className="flex items-center gap-2 p-2 border-b">
+         <Camera /> 
+         <h2 className="text-lg font-semibold">Live Camera Feed</h2>
+         <div className="ml-auto flex items-center gap-2 text-sm">
+            {isProcessing || isPending ? <Loader2 className="size-5 animate-spin" /> : <Users className="size-5" />}
+            <span>{humanCount} {humanCount === 1 ? 'person' : 'people'} detected</span>
+          </div>
+       </div>
+        <div className="flex-1 w-full overflow-hidden bg-secondary flex items-center justify-center relative">
           {isLoading && <Loader2 className="size-8 animate-spin text-muted-foreground" />}
           {!isLoading && !showCamera && (
              <div className="text-center text-muted-foreground p-4">
@@ -155,14 +158,8 @@ export function LiveCameraView() {
           )}
           <video ref={videoRef} autoPlay playsInline muted className={showCamera ? 'h-full w-full object-cover' : 'hidden'} />
           <canvas ref={overlayCanvasRef} className="absolute top-0 left-0 w-full h-full pointer-events-none" />
-
-          <div className="absolute bottom-2 right-2 bg-black/50 text-white p-2 rounded-md flex items-center gap-2">
-            {isProcessing || isPending ? <Loader2 className="size-5 animate-spin" /> : <Users className="size-5" />}
-            <span className="font-bold text-lg">{humanCount}</span>
-          </div>
         </div>
         <canvas ref={captureCanvasRef} className="hidden"></canvas>
-      </CardContent>
-    </Card>
+    </div>
   );
 }

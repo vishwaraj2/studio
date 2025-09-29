@@ -20,8 +20,8 @@ export function ManualFlightControl() {
   };
 
   return (
-    <div className="grid w-full max-w-6xl grid-cols-1 gap-6 lg:grid-cols-3">
-      <div className="lg:col-span-2">
+    <div className="grid w-full h-full grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="lg:col-span-2 w-full h-full flex">
         <LiveCameraView />
       </div>
       <Card>
