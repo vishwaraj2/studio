@@ -20,11 +20,11 @@ export function ManualFlightControl() {
   };
 
   return (
-    <div className="grid w-full h-full grid-cols-1 gap-4 lg:grid-cols-3">
-      <div className="lg:col-span-2 w-full h-full flex">
+    <div className="grid w-full h-full grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="lg:col-span-2 w-full h-full">
         <LiveCameraView />
       </div>
-      <Card>
+      <Card className="flex flex-col">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Plane /> Manual Controls
@@ -33,7 +33,7 @@ export function ManualFlightControl() {
             Use the controls to fly the drone.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col items-center justify-center gap-4">
+        <CardContent className="flex flex-col items-center justify-center gap-4 my-auto">
           <div className="grid grid-cols-3 gap-2">
             {/* Altitude Controls */}
             <div className="flex flex-col items-center justify-center gap-2">

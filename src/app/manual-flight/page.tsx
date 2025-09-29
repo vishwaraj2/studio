@@ -4,7 +4,7 @@ import { ManualFlightControl } from '@/components/manual-flight-control';
 export default function ManualFlightPage() {
   return (
     <AppLayout>
-      <div className="flex w-full h-full justify-center">
+      <div className="w-full h-full">
         <ManualFlightControl />
       </div>
     </AppLayout>

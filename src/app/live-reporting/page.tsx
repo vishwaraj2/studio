@@ -4,7 +4,7 @@ import { LiveCameraView } from '@/components/live-camera-view';
 export default function LiveReportingPage() {
   return (
     <AppLayout>
-      <div className="flex flex-col h-full w-full">
+      <div className="h-full w-full">
         <LiveCameraView />
       </div>
     </AppLayout>
